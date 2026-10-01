@@ -1,0 +1,61 @@
+REPORTE DE CALIDAD - PROCESO ETL (LIMPIEZA DE DATOS)
+======================================================================
+Estrategia de outliers: winsorize (factor IQR = 1.5)
+Origen  : C:\Users\Developer\Documents\Universida Cooperativa\Segundo Semestre Homologacion\Mineria de datos\Laborarotio mineria\LaboratorioModelado\DataSucia
+Destino : C:\Users\Developer\Documents\Universida Cooperativa\Segundo Semestre Homologacion\Mineria de datos\Laborarotio mineria\LaboratorioModelado\DataLimpia
+
+----------------------------------------------------------------------
+DATASET: DOLAR
+----------------------------------------------------------------------
+  Filas iniciales       : 500
+  Duplicados exactos    : 0
+  Duplicados por clave  : 0
+  Filas con nulos       : 0
+  Filas fuera de rango  : 0
+  Outliers inflacion (winsorize): 4 valores
+      limites: [0.006321, 0.0332]
+  Outliers tasa_interes (winsorize): 5 valores
+      limites: [3.735659, 6.271279]
+  Outliers precio_dolar (winsorize): 0 valores
+      limites: [2719.927063, 7650.062872]
+  Filas finales         : 500
+  Columnas finales      : dia, inflacion, tasa_interes, precio_dolar
+  Columnas con nulos    : ninguna
+  Validacion            : OK - sin inconsistencias
+  Archivo generado      : C:\Users\Developer\Documents\Universida Cooperativa\Segundo Semestre Homologacion\Mineria de datos\Laborarotio mineria\LaboratorioModelado\DataLimpia\dolar_limpio.csv
+
+----------------------------------------------------------------------
+DATASET: ENERGIA
+----------------------------------------------------------------------
+  Filas iniciales       : 10000
+  Duplicados exactos    : 0
+  Duplicados por clave  : 0
+  Filas con nulos       : 0
+  Filas fuera de rango  : 0
+  Outliers temperatura (winsorize): 101 valores
+      limites: [11.717456, 38.004412]
+  Outliers consumo_energia (winsorize): 80 valores
+      limites: [229.490057, 568.445904]
+  Filas finales         : 10000
+  Columnas finales      : hora, dia_semana, temperatura, consumo_energia
+  Columnas con nulos    : ninguna
+  Validacion            : OK - sin inconsistencias
+  Archivo generado      : C:\Users\Developer\Documents\Universida Cooperativa\Segundo Semestre Homologacion\Mineria de datos\Laborarotio mineria\LaboratorioModelado\DataLimpia\energia_limpio.csv
+
+----------------------------------------------------------------------
+DATASET: GLUCOSA
+----------------------------------------------------------------------
+  Filas iniciales       : 2000
+  Duplicados exactos    : 0
+  Duplicados por clave  : 0
+  Filas con nulos       : 0
+  Filas fuera de rango  : 0
+  Outliers imc (winsorize): 19 valores
+      limites: [14.400306, 35.577353]
+  Outliers nivel_glucosa (winsorize): 3 valores
+      limites: [59.471174, 218.364884]
+  Filas finales         : 2000
+  Columnas finales      : edad, imc, actividad_fisica, nivel_glucosa
+  Columnas con nulos    : ninguna
+  Validacion            : OK - sin inconsistencias
+  Archivo generado      : C:\Users\Developer\Documents\Universida Cooperativa\Segundo Semestre Homologacion\Mineria de datos\Laborarotio mineria\LaboratorioModelado\DataLimpia\glucosa_limpio.csv

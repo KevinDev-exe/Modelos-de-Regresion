@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediccion con regresion lineal</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: #f4f6f8;
+            color: #1f2933;
+            margin: 0;
+            padding: 0 0 60px;
+            line-height: 1.55;
+        }
+
+        header {
+            background: #1b3a57;
+            color: #fff;
+            padding: 32px 20px;
+            text-align: center;
+        }
+
+        header h1 { margin: 0 0 6px; font-size: 1.7rem; }
+        header p { margin: 0; opacity: .85; font-size: .95rem; }
+
+        .contenedor {
+            max-width: 940px;
+            margin: 26px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #dde3e9;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            margin: 0 0 6px;
+            font-size: 1.25rem;
+            color: #1b3a57;
+        }
+
+        .descripcion { color: #52606d; margin: 0 0 20px; font-size: .93rem; }
+
+        .pestanas {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .pestanas a {
+            flex: 1 1 160px;
+            text-align: center;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd2d9;
+            background: #fff;
+            color: #1b3a57;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: .95rem;
+            transition: .15s;
+        }
+
+        .pestanas a:hover { background: #eef2f6; }
+        .pestanas a.activa {
+            background: #1b3a57;
+            color: #fff;
+            border-color: #1b3a57;
+        }
+
+        .campo { margin-bottom: 20px; }
+
+        .campo label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: .95rem;
+        }
+
+        .campo input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd2d9;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .campo input:focus {
+            outline: none;
+            border-color: #1b3a57;
+            box-shadow: 0 0 0 3px rgba(27, 58, 87, .12);
+        }
+
+        .campo input.invalido { border-color: #b91c1c; background: #fef2f2; }
+
+        .rango {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .rango input[type="range"] { flex: 1; }
+        .rango .valor {
+            min-width: 74px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: #1b3a57;
+        }
+
+        .ayuda { font-size: .82rem; color: #616e7c; margin: 6px 0 0; }
+        .error { font-size: .85rem; color: #b91c1c; margin: 6px 0 0; font-weight: 600; }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #1b3a57;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.02rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button:hover { background: #244d70; }
+
+        .resultado {
+            background: #eaf4ee;
+            border: 1px solid #9fc9ad;
+            border-radius: 8px;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .resultado .etiqueta {
+            font-size: .9rem;
+            color: #3f6b4f;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            font-weight: 600;
+        }
+
+        .resultado .prediccion {
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: #14532d;
+            margin: 8px 0 4px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .resultado .unidad { font-size: 1.05rem; color: #3f6b4f; }
+
+        .detalle {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #9fc9ad;
+            font-size: .88rem;
+            color: #3f6b4f;
+            text-align: left;
+        }
+
+        .detalle code {
+            display: block;
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 6px;
+            font-size: .84rem;
+            overflow-x: auto;
+        }
+
+        .aviso {
+            background: #fff8e6;
+            border-left: 4px solid #d9a406;
+            padding: 12px 16px;
+            border-radius: 5px;
+            margin: 0 0 18px;
+            font-size: .88rem;
+            color: #6b4e00;
+        }
+
+        .aviso ul { margin: 6px 0 0; padding-left: 20px; }
+
+        .error-general {
+            background: #fef2f2;
+            border-left: 4px solid #b91c1c;
+            padding: 12px 16px;
+            border-radius: 5px;
+            margin-bottom: 18px;
+            color: #7f1d1d;
+        }
+
+        .estadisticas {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            font-size: .88rem;
+            color: #52606d;
+        }
+
+        .rejilla {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 22px;
+        }
+
+        .grafica {
+            margin: 0;
+            background: #fff;
+            border: 1px solid #dde3e9;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .grafica img { width: 100%; display: block; }
+
+        .grafica figcaption {
+            padding: 12px 14px;
+            font-size: .85rem;
+            color: #52606d;
+            border-top: 1px solid #eef1f4;
+        }
+
+        .grafica figcaption strong {
+            display: block;
+            color: #1b3a57;
+            margin-bottom: 3px;
+        }
+
+        footer { text-align: center; color: #616e7c; font-size: .85rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Prediccion con modelos de regresion lineal</h1>
+    <p>Laboratorio de mineria de datos &middot; Dolar &middot; Glucosa &middot; Energia</p>
+</header>
+
+<div class="contenedor">
+
+    {% if not ejercicios %}
+        <div class="panel">
+            <div class="error-general">{{ errores.get('general', 'Error desconocido.') }}</div>
+        </div>
+    {% else %}
+
+    <div class="pestanas">
+        {% for clave, item in ejercicios.items() %}
+            <a href="/?ejercicio={{ clave }}"
+               class="{{ 'activa' if clave == actual else '' }}">{{ item.titulo }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="panel">
+        <h2>{{ config.titulo }}</h2>
+        <p class="descripcion">{{ config.descripcion }}</p>
+
+        {% if errores.get('general') %}
+            <div class="error-general">{{ errores['general'] }}</div>
+        {% endif %}
+
+        {% for aviso in avisos %}
+            <div class="aviso">
+                <strong>Aviso sobre el rango de las variables</strong>
+                <ul>
+                    {% for texto in avisos %}<li>{{ texto }}</li>{% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+
+        <form method="post" action="/?ejercicio={{ clave }}" id="formulario">
+            <input type="hidden" name="ejercicio" value="{{ clave }}">
+
+            {% for variable in config.variables %}
+                <div class="campo">
+                    <label for="{{ variable.nombre }}">{{ variable.etiqueta }}</label>
+
+                    <input type="number"
+                           id="{{ variable.nombre }}"
+                           name="{{ variable.nombre }}"
+                           value="{{ valores[variable.nombre] }}"
+                           step="{{ variable.paso }}"
+                           min="{{ variable.min }}"
+                           max="{{ variable.max }}"
+                           class="{{ 'invalido' if errores.get(variable.nombre) else '' }}">
+
+                    <div class="rango">
+                        <input type="range"
+                               min="{{ variable.min }}"
+                               max="{{ variable.max }}"
+                               step="{{ variable.paso }}"
+                               value="{{ valores[variable.nombre] }}"
+                               oninput="document.getElementById('{{ variable.nombre }}').value = this.value;">
+                        <span class="valor" id="etiqueta-{{ variable.nombre }}">{{ valores[variable.nombre] }}</span>
+                    </div>
+
+                    {% if errores.get(variable.nombre) %}
+                        <p class="error">{{ errores[variable.nombre] }}</p>
+                    {% else %}
+                        <p class="ayuda">Rango de entrenamiento: {{ variable.min }} a {{ variable.max }}. {{ variable.help }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit">Calcular prediccion</button>
+        </form>
+    </div>
+
+    {% if resultado %}
+    <div class="panel">
+        <div class="resultado">
+            <div class="etiqueta">Prediccion</div>
+            <div class="prediccion">
+                {{ resultado.texto }} {{ resultado.unidad }}
+            </div>
+            <div class="unidad">{{ resultado.resumen }}</div>
+
+            <div class="detalle">
+                <strong>Modelo aplicado</strong>
+                <code>{{ resultado.variable_dependiente }} = {{ resultado.ecuacion }}</code>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if estadisticas %}
+    <div class="panel">
+        <h2>Contexto de los datos</h2>
+        <p class="descripcion">Valores de <code>{{ config.variable_dependiente }}</code> en el dataset de {{ config.archivo }}.</p>
+        <div class="estadisticas">
+            <span>Minimo: <strong>{{ estadisticas.min|round(2) }} {{ config.unidad }}</strong></span>
+            <span>Maximo: <strong>{{ estadisticas.max|round(2) }} {{ config.unidad }}</strong></span>
+            <span>Media: <strong>{{ estadisticas.media|round(2) }} {{ config.unidad }}</strong></span>
+        </div>
+        {% if clave == 'energia' and resultado %}
+            <p class="ayuda">Dia de la semana ingresado: {{ nombre_dia(valores['dia_semana']) }}.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if graficas %}
+    <div class="panel">
+        <h2>Analisis grafico de sus datos</h2>
+        <p class="descripcion">
+            Estas graficas se generan en el momento con los valores que ingreso.
+            Los puntos grises son todos los registros del dataset, la linea
+            naranja es la tendencia que el modelo aprende de cada variable, y la
+            estrella roja marca el caso que usted digito.
+        </p>
+
+        <div class="rejilla">
+            {% for g in graficas %}
+                <figure class="grafica">
+                    <img src="{{ g.imagen }}" alt="{{ g.titulo }}">
+                    <figcaption>
+                        <strong>{{ g.titulo }}</strong>
+                        <span>{{ g.descripcion }}</span>
+                    </figcaption>
+                </figure>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+
+<footer>
+    Modelos cargados desde <code>ModeladoIA/modelosExportados</code> sin reentrenar.
+</footer>
+
+<script>
+    // Sincroniza la etiqueta del valor con el deslizador.
+    document.querySelectorAll('.campo').forEach(function (campo) {
+        const numero = campo.querySelector('input[type="number"]');
+        const rango = campo.querySelector('input[type="range"]');
+        const salida = campo.querySelector('.valor');
+        if (numero && rango && salida) {
+            numero.addEventListener('input', function () {
+                rango.value = numero.value;
+                salida.textContent = numero.value;
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
